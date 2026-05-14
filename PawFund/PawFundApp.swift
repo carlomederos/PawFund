@@ -9,9 +9,19 @@ import SwiftUI
 
 @main
 struct PawFundApp: App {
+    @StateObject private var auth = AuthViewModel()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if auth.isAuthenticated {
+                    ContentView()
+                } else {
+                    AuthView()
+                }
+            }
+            .environmentObject(auth)
+            .task { await auth.checkSession() }
         }
     }
 }
