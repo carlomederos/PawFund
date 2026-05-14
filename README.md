@@ -151,7 +151,7 @@ PawFund/
 
 1. **Clona el repositorio**
    ```bash
-   git clone https://github.com/TU_USUARIO/PawFund.git
+   git clone https://github.com/carlomederos/PawFund.git
    cd PawFund
    ```
 
@@ -205,7 +205,7 @@ PawFund/
 
 ## 👨‍💻 Autor
 
-**Carlo Mederos** — [@TU_USUARIO](https://github.com/TU_USUARIO)
+**Carlo Mederos** — [@carlomederos](https://github.com/carlomederos)
 
 Proyecto desarrollado como parte del aprendizaje de desarrollo iOS con SwiftUI y Supabase.
 
