@@ -5,11 +5,13 @@ import Combine
 @MainActor
 final class AuthViewModel: ObservableObject {
     @Published var isAuthenticated = false
+    @Published var isCheckingSession = true
     @Published var isLoading = false
     @Published var errorMessage: String?
 
     func checkSession() async {
         isAuthenticated = (try? await supabase.auth.session) != nil
+        isCheckingSession = false
     }
 
     func signIn(email: String, password: String) async {

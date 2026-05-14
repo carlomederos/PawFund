@@ -26,12 +26,15 @@ final class ProfileViewModel: ObservableObject {
 
     func uploadAvatar(data: Data) async {
         isUploadingAvatar = true
+        errorMessage = nil
         do {
             let session = try await supabase.auth.session
             let url = try await AvatarService.upload(userId: session.user.id, data: data)
             try await UserService.updateAvatar(userId: session.user.id, avatarUrl: url)
             await load()
-        } catch { }
+        } catch {
+            errorMessage = "No se pudo guardar la foto: \(error.localizedDescription)"
+        }
         isUploadingAvatar = false
     }
 

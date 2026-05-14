@@ -207,28 +207,34 @@ struct CampaignDetailView: View {
                     .frame(height: 80)
                     .redacted(reason: .placeholder)
             } else if let shelter = vm.shelter {
-                HStack(spacing: 12) {
-                    shelterLogo(shelter)
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 4) {
-                            Text(shelter.name).font(.subheadline.bold())
-                            if shelter.verified {
-                                Image(systemName: "checkmark.seal.fill")
-                                    .font(.caption).foregroundStyle(.green)
+                NavigationLink(destination: ShelterDetailView(shelter: shelter)) {
+                    HStack(spacing: 12) {
+                        shelterLogo(shelter)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                Text(shelter.name).font(.subheadline.bold())
+                                if shelter.verified {
+                                    Image(systemName: "checkmark.seal.fill")
+                                        .font(.caption).foregroundStyle(.green)
+                                }
+                            }
+                            Text("\(shelter.city), \(shelter.state)")
+                                .font(.caption).foregroundStyle(.secondary)
+                            if let phone = shelter.phone {
+                                Label(phone, systemImage: "phone")
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        Text("\(shelter.city), \(shelter.state)")
-                            .font(.caption).foregroundStyle(.secondary)
-                        if let phone = shelter.phone {
-                            Label(phone, systemImage: "phone")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
                     }
-                    Spacer()
+                    .padding(14)
+                    .background(Color(.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(14)
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .buttonStyle(.plain)
             }
         }
     }

@@ -30,6 +30,15 @@ struct UserService {
             .execute()
     }
 
+    static func saveDeviceToken(userId: UUID, token: String) async throws {
+        struct Update: Encodable { let device_token: String }
+        try await supabase
+            .from("users")
+            .update(Update(device_token: token))
+            .eq("id", value: userId.uuidString)
+            .execute()
+    }
+
     static func donationCount(userId: UUID) async throws -> Int {
         struct Row: Decodable { let campaign_id: UUID }
         let rows: [Row] = try await supabase

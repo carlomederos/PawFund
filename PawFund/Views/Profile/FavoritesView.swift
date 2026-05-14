@@ -21,10 +21,13 @@ struct FavoritesView: View {
                     .padding(.top, 60)
                 } else {
                     ForEach(favorites) { fav in
-                        ShelterFavoriteCard(
-                            favorite: fav,
-                            onRemove: { await removeFavorite(fav) }
-                        )
+                        NavigationLink(destination: ShelterDetailView(shelter: fav.shelters)) {
+                            ShelterFavoriteCard(
+                                favorite: fav,
+                                onRemove: { await removeFavorite(fav) }
+                            )
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }

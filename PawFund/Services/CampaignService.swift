@@ -36,6 +36,18 @@ struct CampaignService {
             .value
     }
 
+    static func fetchByShelter(shelterId: UUID) async throws -> [Campaign] {
+        return try await supabase
+            .from("campaigns")
+            .select()
+            .eq("shelter_id", value: shelterId.uuidString)
+            .eq("status", value: "active")
+            .order("urgent", ascending: false)
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+    }
+
     static func fetchUpdates(campaignId: UUID) async throws -> [CampaignUpdate] {
         return try await supabase
             .from("updates")

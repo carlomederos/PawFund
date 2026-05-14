@@ -1,6 +1,13 @@
-# 🐾 PawFund
+<p align="center">
+  <img src="PawFund/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="140" alt="PawFund Icon" />
+</p>
 
-> Plataforma de crowdfunding para albergues de animales en México — conecta donantes con albergues que necesitan apoyo.
+<h1 align="center">PawFund</h1>
+
+<p align="center">
+  Plataforma de crowdfunding para albergues de animales en México<br/>
+  Conecta donantes con albergues que necesitan apoyo
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/iOS-26%2B-black?style=for-the-badge&logo=apple" />
@@ -23,9 +30,9 @@ PawFund es una aplicación iOS que permite a los donantes apoyar económica y ma
 |---|---|---|
 | Lista de campañas activas con filtros por tipo | Información completa, progreso, albergue y mapa | Formulario con montos preestablecidos y mensaje |
 
-| Perfil | Mis donaciones | Favoritos | Mapa |
+| Perfil | Mapa | Adopciones | Albergue |
 |---|---|---|---|
-| Foto, estadísticas y menú de actividad | Historial detallado por campaña | Albergues guardados | Pins interactivos en mapa |
+| Foto, estadísticas y menú de actividad | Pins interactivos con callout | Catálogo de perros disponibles | Perfil completo del albergue |
 
 ---
 
@@ -45,13 +52,25 @@ PawFund es una aplicación iOS que permite a los donantes apoyar económica y ma
 ### Mapa
 - **Mapa interactivo** (MapKit) con pins de albergues verificados
 - Geocodificación automática de la dirección de cada albergue
-- Tarjeta de información al tocar un pin
+- Tarjeta de información al tocar un pin → navega al perfil del albergue
 - Mapa integrado en el detalle de campaña con botón **"Abrir en Mapas"**
 
-### Albergues *(panel web — próximamente en app)*
-- Crear y gestionar campañas
-- Publicar actualizaciones con foto
-- Gestionar wishlist de objetos necesarios
+### Adopciones
+- **Catálogo** de perros disponibles en cuadrícula
+- **Detalle del perro** con carrusel de fotos, personalidad y albergue
+- **Solicitud de adopción** con confirmación en hoja modal
+
+### Perfil de albergue
+- Foto de portada, logo, nombre verificado y estadísticas en vivo
+- Campañas activas navegables
+- Perros en adopción en scroll horizontal
+- Mapa de ubicación y datos de contacto
+- Toggle de favorito en barra de navegación
+
+### Notificaciones push *(requiere Apple Developer Account)*
+- Solicitud de permiso automática al iniciar sesión
+- Almacenamiento de APNs token en Supabase
+- Edge Function para notificar a donantes cuando el albergue publica una actualización
 
 ---
 
@@ -59,12 +78,13 @@ PawFund es una aplicación iOS que permite a los donantes apoyar económica y ma
 
 | Capa | Tecnología |
 |---|---|
-| **UI** | SwiftUI 5 · iOS 26+ |
+| **UI** | SwiftUI · iOS 26+ |
 | **Lenguaje** | Swift 6 (strict concurrency, `@MainActor`) |
-| **Backend** | Supabase (PostgreSQL + Auth + Storage + RLS) |
+| **Backend** | Supabase (PostgreSQL + Auth + Storage + Edge Functions + RLS) |
 | **Mapa** | MapKit · CoreLocation · CLGeocoder |
 | **Imágenes** | PhotosUI · UIKit (`UIImage` compresión) |
 | **BD espacial** | PostGIS `geography(point, 4326)` |
+| **Push** | APNs HTTP/2 · Deno Edge Function |
 
 ---
 
@@ -77,7 +97,7 @@ campaigns       → Campañas activas (tipo, meta, monto actual, urgente, deadli
 donations       → Registro de cada donación (monto, tipo, estado, mensaje)
 updates         → Actualizaciones de campaña publicadas por el albergue
 wishlist        → Lista de objetos que necesita un albergue
-dogs            → Perros en adopción (Fase 4)
+dogs            → Perros en adopción
 favorites       → Albergues guardados por el donante
 ```
 
@@ -93,35 +113,41 @@ favorites       → Albergues guardados por el donante
 ```
 PawFund/
 ├── Models/
-│   ├── Campaign.swift          # Campaign, DonationType, CampaignStatus
-│   ├── CampaignUpdate.swift    # Actualizaciones de campaña
-│   ├── Donation.swift          # Donation, DonationWithCampaign
-│   ├── Shelter.swift           # Shelter
-│   └── UserProfile.swift       # UserProfile
+│   ├── Campaign.swift              # Campaign, DonationType, CampaignStatus
+│   ├── CampaignUpdate.swift        # Actualizaciones de campaña
+│   ├── Dog.swift                   # Dog, DogStatus
+│   ├── Donation.swift              # Donation, DonationWithCampaign
+│   ├── Shelter.swift               # Shelter
+│   └── UserProfile.swift           # UserProfile
 │
 ├── Services/
-│   ├── AvatarService.swift     # Upload y compresión de foto de perfil
-│   ├── CampaignService.swift   # Fetch campañas y actualizaciones
-│   ├── DonationService.swift   # Crear y consultar donaciones
-│   ├── FavoriteService.swift   # Gestión de favoritos
-│   ├── ShelterService.swift    # Fetch albergues
-│   └── UserService.swift       # Perfil y actualización de usuario
+│   ├── AdoptionService.swift       # Fetch perros disponibles
+│   ├── AvatarService.swift         # Upload y compresión de foto de perfil
+│   ├── CampaignService.swift       # Fetch campañas y actualizaciones
+│   ├── DonationService.swift       # Crear y consultar donaciones
+│   ├── FavoriteService.swift       # Gestión de favoritos
+│   ├── NotificationService.swift   # APNs permission y token
+│   ├── ShelterService.swift        # Fetch albergues
+│   └── UserService.swift           # Perfil y actualización de usuario
 │
 ├── ViewModels/
 │   ├── AuthViewModel.swift
 │   ├── CampaignDetailViewModel.swift
 │   ├── DonationHistoryViewModel.swift
 │   ├── HomeViewModel.swift
-│   ├── MapViewModel.swift      # (en MapTabView.swift)
 │   └── ProfileViewModel.swift
 │
 ├── Views/
 │   ├── Auth/
-│   │   └── AuthView.swift          # Login / Registro
+│   │   ├── AuthView.swift          # Login / Registro
+│   │   └── SplashView.swift        # Pantalla de carga inicial
+│   ├── Adoptions/
+│   │   ├── AdoptionsView.swift     # Cuadrícula de perros
+│   │   └── DogDetailView.swift     # Detalle del perro
 │   ├── Campaign/
-│   │   └── CampaignDetailView.swift # Detalle completo de campaña
+│   │   └── CampaignDetailView.swift
 │   ├── Donation/
-│   │   └── DonationView.swift      # Formulario de donación
+│   │   └── DonationView.swift
 │   ├── Map/
 │   │   └── MapTabView.swift        # Mapa con pins de albergues
 │   ├── Profile/
@@ -129,13 +155,16 @@ PawFund/
 │   │   ├── FavoritesView.swift
 │   │   ├── ProfileView.swift
 │   │   └── SettingsView.swift
+│   ├── Shelter/
+│   │   └── ShelterDetailView.swift # Perfil completo del albergue
 │   └── ViewModifiers.swift
 │
 ├── Supabase/
-│   └── SupabaseConfig.swift    # Cliente Supabase
+│   └── SupabaseConfig.swift        # Cliente Supabase
 │
-├── ContentView.swift           # TabView principal
-└── PawFundApp.swift            # Entry point
+├── AppDelegate.swift               # APNs delegate
+├── ContentView.swift               # TabView principal
+└── PawFundApp.swift                # Entry point
 ```
 
 ---
@@ -158,7 +187,7 @@ PawFund/
 2. **Configura Supabase**
 
    Crea un proyecto en [supabase.com](https://supabase.com) y ejecuta el schema:
-   ```bash
+   ```
    # Desde el SQL Editor de Supabase
    # Copia y ejecuta el contenido de Database/schema.sql
    ```
@@ -175,7 +204,8 @@ PawFund/
 
 4. **Crea el bucket de avatares**
 
-   En Supabase → Storage → New bucket → nombre: `avatars` → Public: ✅
+   En Supabase → Storage → New bucket → nombre: `avatars` → Public: ✅  
+   Luego ejecuta `Database/migrations/002_storage_avatars.sql` para agregar las políticas RLS.
 
 5. **Abre el proyecto en Xcode**
    ```bash
@@ -189,6 +219,7 @@ PawFund/
 ## 🗺 Roadmap
 
 - [x] Autenticación (login / registro)
+- [x] Pantalla de carga sin flash de login
 - [x] Home con campañas y filtros
 - [x] Detalle de campaña con mapa
 - [x] Formulario de donación
@@ -196,9 +227,10 @@ PawFund/
 - [x] Favoritos
 - [x] Perfil con foto y ajustes
 - [x] Mapa interactivo con albergues
+- [x] Adopciones — catálogo y detalle de perros
+- [x] Perfil de albergue
+- [x] Notificaciones push (backend listo)
 - [ ] Pagos reales con Stripe Connect
-- [ ] Notificaciones push
-- [ ] Adopciones (Fase 4)
 - [ ] Panel web para albergues
 
 ---

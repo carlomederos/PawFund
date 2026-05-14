@@ -14,6 +14,13 @@ struct ProfileView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     profileHeader
+                    if let err = vm.errorMessage {
+                        Text(err)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
                     statsRow
                     activitySection
                     accountSection
@@ -170,13 +177,15 @@ struct ProfileView: View {
 
                 Divider().padding(.leading, 64)
 
-                menuRow(
-                    icon: "pawprint.fill",
-                    color: .brown,
-                    label: "Adoptar",
-                    subtitle: "Próximamente",
-                    comingSoon: true
-                )
+                NavigationLink(destination: AdoptionsView()) {
+                    menuRow(
+                        icon: "pawprint.fill",
+                        color: .brown,
+                        label: "Adoptar",
+                        subtitle: "Perros disponibles"
+                    )
+                }
+                .buttonStyle(.plain)
             }
             .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 16))

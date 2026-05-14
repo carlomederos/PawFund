@@ -9,12 +9,15 @@ import SwiftUI
 
 @main
 struct PawFundApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var auth = AuthViewModel()
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if auth.isAuthenticated {
+                if auth.isCheckingSession {
+                    SplashView()
+                } else if auth.isAuthenticated {
                     ContentView()
                 } else {
                     AuthView()
@@ -22,6 +25,11 @@ struct PawFundApp: App {
             }
             .environmentObject(auth)
             .task { await auth.checkSession() }
+            .task(id: auth.isAuthenticated) {
+                if auth.isAuthenticated {
+                    await NotificationService.requestPermission()
+                }
+            }
         }
     }
 }

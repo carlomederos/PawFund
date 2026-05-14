@@ -45,7 +45,7 @@ struct FavoriteService {
     static func fetchAll(userId: UUID) async throws -> [FavoriteWithShelter] {
         return try await supabase
             .from("favorites")
-            .select("shelter_id, shelters(id, name, city, state, logo_url, verified, created_at, updated_at)")
+            .select("shelter_id, shelters(*)")
             .eq("user_id", value: userId.uuidString)
             .order("created_at", ascending: false)
             .execute()

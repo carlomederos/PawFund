@@ -17,52 +17,61 @@ struct MapTabView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Map(position: $position) {
-                ForEach(vm.annotations) { annotation in
-                    Annotation(annotation.shelter.name, coordinate: annotation.coordinate, anchor: .bottom) {
-                        ShelterMapPin(isSelected: selectedAnnotation?.id == annotation.id)
-                            .onTapGesture { selectAnnotation(annotation) }
-                    }
-                }
-            }
-            .mapStyle(.standard(elevation: .realistic))
-            .ignoresSafeArea(edges: .top)
-            .onTapGesture {
-                withAnimation { selectedAnnotation = nil }
-            }
-
-            if let annotation = selectedAnnotation {
-                ShelterCalloutCard(
-                    shelter: annotation.shelter,
-                    onDismiss: { withAnimation { selectedAnnotation = nil } }
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
-            }
+            mapLayer
+            calloutOverlay
         }
-        .overlay(alignment: .center) {
-            if vm.isLoading {
-                VStack(spacing: 10) {
-                    ProgressView()
-                    Text("Cargando albergues…")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(20)
-                .background(.regularMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            } else if vm.annotations.isEmpty && !vm.isLoading {
-                ContentUnavailableView(
-                    "Sin albergues en el mapa",
-                    systemImage: "map",
-                    description: Text("No se encontraron albergues verificados cerca.")
-                )
-            }
-        }
+        .overlay(alignment: .center) { loadingOverlay }
         .navigationTitle("Mapa")
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.load() }
+    }
+
+    private var mapLayer: some View {
+        Map(position: $position) {
+            ForEach(vm.annotations) { annotation in
+                Annotation(annotation.shelter.name, coordinate: annotation.coordinate, anchor: .bottom) {
+                    ShelterMapPin(isSelected: selectedAnnotation?.id == annotation.id)
+                        .onTapGesture { selectAnnotation(annotation) }
+                }
+            }
+        }
+        .mapStyle(.standard(elevation: .realistic))
+        .ignoresSafeArea(edges: .top)
+        .onTapGesture { withAnimation { selectedAnnotation = nil } }
+    }
+
+    @ViewBuilder
+    private var calloutOverlay: some View {
+        if let annotation = selectedAnnotation {
+            ShelterCalloutCard(
+                shelter: annotation.shelter,
+                onDismiss: { withAnimation { selectedAnnotation = nil } }
+            )
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+        }
+    }
+
+    @ViewBuilder
+    private var loadingOverlay: some View {
+        if vm.isLoading {
+            VStack(spacing: 10) {
+                ProgressView()
+                Text("Cargando albergues…")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(20)
+            .background(.regularMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        } else if vm.annotations.isEmpty && !vm.isLoading {
+            ContentUnavailableView(
+                "Sin albergues en el mapa",
+                systemImage: "map",
+                description: Text("No se encontraron albergues verificados cerca.")
+            )
+        }
     }
 
     private func selectAnnotation(_ annotation: ShelterAnnotation) {
@@ -180,12 +189,25 @@ private struct ShelterCalloutCard: View {
 
             Spacer()
 
-            Button(action: onDismiss) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
+            VStack(spacing: 8) {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink(destination: ShelterDetailView(shelter: shelter)) {
+                    Text("Ver")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.green)
+                        .foregroundStyle(.white)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(16)
         .background(Color(.systemBackground))

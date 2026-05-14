@@ -16,7 +16,8 @@ struct AvatarService {
             .upload(path, data: compressed, options: FileOptions(contentType: "image/jpeg", upsert: true))
 
         let url = try supabase.storage.from("avatars").getPublicURL(path: path)
-        return url.absoluteString
+        // Append a timestamp so AsyncImage doesn't serve a stale cached image
+        return url.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))"
     }
 
     private static func resize(_ image: UIImage, maxSize: CGFloat) -> UIImage? {
